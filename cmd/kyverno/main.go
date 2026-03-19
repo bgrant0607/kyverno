@@ -60,6 +60,7 @@ import (
 	"github.com/kyverno/kyverno/pkg/webhooks/resource/gpol"
 	"github.com/kyverno/kyverno/pkg/webhooks/resource/ivpol"
 	"github.com/kyverno/kyverno/pkg/webhooks/resource/mpol"
+	"github.com/kyverno/kyverno/pkg/webhooks/resource/vap"
 	"github.com/kyverno/kyverno/pkg/webhooks/resource/vpol"
 	webhookgenerate "github.com/kyverno/kyverno/pkg/webhooks/updaterequest"
 	admissionregistrationv1 "k8s.io/api/admissionregistration/v1"
@@ -846,6 +847,11 @@ func main() {
 			Enabled: internal.PolicyExceptionEnabled(),
 		})
 		globalContextHandlers := webhooksglobalcontext.NewHandlers()
+		vapHandlers := vap.New(
+			kubeInformer.Admissionregistration().V1().ValidatingAdmissionPolicies().Lister(),
+			kubeInformer.Admissionregistration().V1().ValidatingAdmissionPolicyBindings().Lister(),
+			setup.KyvernoDynamicClient,
+		)
 		server := webhooks.NewServer(
 			signalCtx,
 			webhooks.PolicyHandlers{
@@ -863,6 +869,7 @@ func main() {
 				ImageVerificationPolicies:         webhooks.HandlerFunc(ivpolHandlers.Validate),
 				GeneratingPolicies:                webhooks.HandlerFunc(gpolHandlers.Generate),
 				NamespacedGeneratingPolicies:      webhooks.HandlerFunc(gpolHandlers.GenerateNamespaced),
+				ValidatingAdmissionPolicies:       webhooks.HandlerFunc(vapHandlers.Validate),
 			},
 			webhooks.ExceptionHandlers{
 				Validation: webhooks.HandlerFunc(exceptionHandlers.Validate),

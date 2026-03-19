@@ -68,4 +68,6 @@ type ResourceHandlers struct {
 	MutatingPolicies Handler
 	// NamespacedMutatingPolicies evaluates namespaced mutating policies against kube resources
 	NamespacedMutatingPolicies Handler
+	// ValidatingAdmissionPolicies evaluates Kubernetes ValidatingAdmissionPolicy resources against kube resources
+	ValidatingAdmissionPolicies Handler
 }

@@ -73,6 +73,7 @@ func NewServer(
 	vpolLogger := logger.WithName("vpol")
 	ivpolLogger := logger.WithName("ivpol")
 	mpolLogger := logger.WithName("mpol")
+	vapLogger := logger.WithName("vap")
 	mux.HandlerFunc(
 		"POST",
 		"/mpol/*policies",
@@ -260,6 +261,19 @@ func NewServer(
 			WithMetrics(globalContextLogger, metrics.WebhookValidating).
 			WithAdmission(globalContextLogger.WithName("validate")).
 			ToHandlerFunc("VALIDATE"),
+	)
+	mux.HandlerFunc(
+		"POST",
+		config.ValidatingAdmissionPolicyWebhookServicePath,
+		handlerFunc("VAP-VALIDATE", resourceHandlers.ValidatingAdmissionPolicies, "").
+			WithFilter(configuration).
+			WithProtection(toggle.FromContext(ctx).ProtectManagedResources()).
+			WithDump(debugModeOpts.DumpPayload).
+			WithRoles(rbLister, crbLister).
+			WithMetrics(resourceLogger, metrics.WebhookValidating).
+			WithTopLevelGVK(discovery).
+			WithAdmission(vapLogger.WithName("validate")).
+			ToHandlerFunc("VAP"),
 	)
 	mux.HandlerFunc(
 		"POST",
